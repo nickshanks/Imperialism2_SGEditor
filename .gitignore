@@ -8,3 +8,7 @@ obj/
 .vs/
 .vscode/
 
+
+# Swift Package Manager and native app bundle outputs
+.build/
+.swiftpm/

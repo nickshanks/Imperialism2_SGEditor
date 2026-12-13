@@ -1,69 +1,44 @@
-# Imperialism2 SGEditor
+# Imperialism II SGEditor — native macOS
 
-Savegame editor for Imperialism 2.
-
-It's mostly a world editor.
-
-Be patient. There is no loading indicator and map editor loads about 10 seconds on fast computers.
-
-## Acknowledgments & Attribution
-
-* **[Reken41](https://github.com/Reken41)** – Original author and creator of the Imperialism 2 Save Game Editor.
-* **[jjalexander](https://github.com/jjalexander)** – Contributor (resource reveal fixes and improvements).
-
-> [!NOTE]
-> The recent additions and enhancements in this fork are mostly **vibe coded** (AI-assisted rapid prototyping and exploratory development).
+A native SwiftUI/AppKit save-game editor for *Imperialism II: Age of Exploration*, targeting macOS 15 or later.
 
 ## Features
 
-* Show/hide map for each player
-* Edit all cities on map:
-  * Fort level, expansion, owner
-* Edit world map:
-  * Owner, production, resources, and more
-* Each element has raw data in bytes so you can modify stuff on your own (see [**Tile Byte Structure Reference**](TILE_STRUCTURE.md) and [**Province & City Byte Structure Reference**](PROVINCE_STRUCTURE.md))
+- Open and save `.imp` games. Edits are applied to the original byte stream, so unrecognized sections and bytes remain unchanged.
+- Inspect and edit all 40 map-field bytes, visual terrain, production, and owner.
+- Assign an owner to one field or an entire province; edit province owner, fort level, expanded state, and every raw province byte.
+- Reveal or hide map visibility per Great Power or for everybody, and reveal resources per player or for everybody.
+- Navigate the 108 × 60 world map, zoom from 20% to 400%, and view its terrain/resource artwork and building markers.
+- Invalid headers, malformed country tables, missing map data, and truncated province records are rejected with an error instead of indexing beyond the file.
 
-### Recent Fork Additions (Vibe Coded)
+The fork's existing terrain rules and fixes are retained, including the terrain selection/resource synchronization, terrain and coastline transition updates, grain connections, desert/tundra distinctions, exclusion of plain Swamp from selectable terrain, and building overlays. See [CHANGELOG.md](CHANGELOG.md), [TILE_STRUCTURE.md](TILE_STRUCTURE.md), and [PROVINCE_STRUCTURE.md](PROVINCE_STRUCTURE.md).
 
-* **Interactive Map Zooming**:
-  * Smooth zoom controls via slider and dedicated zoom in/out/reset buttons.
-  * `Ctrl` + `Mouse Wheel` zooming centered on the mouse cursor position.
-  * Keyboard shortcuts: `Ctrl` + `+`, `Ctrl` + `-`, and `Ctrl` + `0` (reset).
-* **Smoothed Image Rendering**:
-  * Improved rendering quality with high-quality bitmap scaling for map tiles.
-* **Automated Terrain & Coastline Transition Engine**:
-  * Automatically recalculates directional coastline bitmasks, elevation transitions, and slope graphics for edited tiles and their surrounding neighbors.
-  * Synchronizes terrain category profiles, elevation levels, and water/land flags.
-  * Handles province assignment when converting sea tiles to land.
-  * Added additional visual terrain options such as Sea and Swamp (Tin).
-* **Tile Byte Display Labels & Reverse-Engineered Documentation**:
-  * Updated the 40 raw data columns at the top of the screen with clear, descriptive headers (State, Terrain Category, Road/Rail masks, River paths, Coast/Elevation transitions, Mineral site IDs, Fort levels, etc.).
-  * Added complete technical documentation covering all 40 bytes in [**TILE_STRUCTURE.md**](TILE_STRUCTURE.md).
-* **Province & City Raw Byte Descriptors & Technical Reference**:
-  * Upgraded all 209 raw data columns in the "Cities/Provinces" sub-grid with detailed descriptors (Sovereign Owners, Fortification, Expanded status, Hex Tile Count, Resource & Terrain Tallies, Militia, Unrest, Explored Fog-of-War masks, Seat Tile position, Neighbor Adjacency table, Border Entry Tiles, Hex list, and Economic valuation).
-  * Added comprehensive technical documentation covering all 208 bytes of the structure in [**PROVINCE_STRUCTURE.md**](PROVINCE_STRUCTURE.md).
+## Build and run
 
-## Development notes
+Requires Xcode 16 or newer and macOS 15 SDK. From the repository root:
 
-See [CHANGELOG.md](CHANGELOG.md) for recent changes and [TODO.md](TODO.md) for
-unresolved findings and follow-up work.
-
-After building the Debug configuration, run the connection checks from the
-repository root with Windows PowerShell:
-
-```powershell
-powershell.exe -NoProfile -STA -File Tests\TerrainConnections.ps1
-powershell.exe -NoProfile -STA -File Tests\GrainTransitions.ps1
-powershell.exe -NoProfile -STA -File Tests\BuildingOverlays.ps1
+```sh
+swift test
+swift run Imperialism2SGEditor
 ```
 
-`GrainTransitions.ps1` also accepts `-SavePath` for a read-only comparison against
-a reference save. Both scripts accept `-EditorPath` to test another build.
+To build a launchable `.app` bundle:
 
-## Screens
+```sh
+./scripts/build-app.sh
+open ".build/Imperialism II SGEditor.app"
+```
 
-![Imperialism2SGEditor-screen1](https://github.com/Reken41/Imperialism2_SGEditor/raw/master/Screens/screen1.jpg)
+The bundle is unsigned and intended for local use. Open a save with **Open Save…**, edit it, and use **Save Changes** (⌘S) to write back to the same file. The editor does not modify a file while opening it.
 
-![Imperialism2SGEditor-screen2](https://github.com/Reken41/Imperialism2_SGEditor/raw/master/Screens/screen2.jpg)
+## Tests and known limits
 
-![Imperialism2SGEditor-screen3](https://github.com/Reken41/Imperialism2_SGEditor/raw/master/Screens/screen3.jpg)
+`swift test` creates synthetic save files to cover metadata/map/province parsing, preservation of unknown bytes during edits, invalid headers, and truncated data. It also ports the fork's terrain-transition regressions: 216 selectable-terrain/direction/parity cases and 12 mixed-terrain cases. No real `.imp` fixture is checked into this repository, so the parser has not been validated against a local campaign save in this port. In-game visual/save-reload verification remains necessary, especially for coastal transition bytes whose encoding is still provisional (see [TODO.md](TODO.md)).
+
+The parser follows the documented save layout: a country table at byte 6838, a 6480-record map of 40 bytes per field, and variable-length province records terminated by `FF FF`. It validates bounds and record lengths before exposing a file for editing. Raw-byte editing intentionally allows changing structural bytes; malformed results from deliberate raw edits can be safely rejected on a later open.
+
+## Acknowledgments
+
+- **Reken41** — original Imperialism II Save Game Editor.
+- **jjalexander** — resource-reveal fixes and improvements.
+- **ephbuck** — fork enhancements and reverse-engineered references retained in this port.

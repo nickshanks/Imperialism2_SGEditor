@@ -11,7 +11,7 @@ verification used when closing them.
   and shoreline variants before changing the algorithm.
 - [ ] Verify edited terrain visually in-game after saving and reloading. Cover
   farmland clusters, forests, swamps, desert/tundra boundaries, hills/mountains,
-  and coastlines. Automated connection checks do not verify rendered pixels.
+  and coastlines. Synthetic tests do not verify game rendering.
 - [ ] Confirm visual type 14's identity and default profile. The editor labels it
   `Swamp (Tin)` and assigns swamp terrain/tin production, while reference saves
   also contain type 14 with terrain category 0 and no resource. Establish the
@@ -26,23 +26,12 @@ verification used when closing them.
   and `TILE_STRUCTURE.md` as their meanings are verified. Byte 14's description
   has been corrected; other transition descriptions remain provisional.
 
-## Build and regression coverage
+## Native macOS port
 
-- [ ] Configure a reproducible build with the appropriate .NET Framework reference
-  assemblies. Current legacy MSBuild succeeds using installed framework/GAC
-  assemblies but reports targeting-pack and architecture warnings.
-- [ ] Add a repeatable WPF binding regression check for the Production dropdown.
-  A temporary binding harness passed during development; it is not yet checked in.
-
-## Completed — 2026-11-14
-
-- [x] Display buildings on map tiles with distinct town, capital, fort, and port
-  icons. Verified rendered vector icons and 12 building-code/binding cases.
-- [x] Notify tile data bindings after updates so Production follows terrain defaults.
-- [x] Remove plain Swamp from visual choices while retaining its rendering definition
-  for existing saves.
-- [x] Recalculate matching-terrain connections for flat terrain and adjacent tiles
-  instead of clearing byte 14 on farmland.
-- [x] Keep desert connections separate from tundra; allow tundra/furry-tundra links.
-- [x] Add regression scripts: 216 option/direction/parity cases, 12 mixed-terrain
-  cases, and grain comparisons matching all 167 grain tiles in `slot3.imp`.
+- [ ] Validate opening, editing, saving, and reopening a real campaign `.imp` file.
+  The repository contains no real save fixture; current tests use synthetic files.
+- [x] Build the SwiftPM application bundle and verify its plist, executable,
+  and packaged map artwork on macOS 15.8.3 (2026-12-13). Manual window and
+  in-game visual verification remains outstanding.
+- [ ] Add further parser fixtures from lawfully available saves if they can be
+  shared without exposing private game data.
